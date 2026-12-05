@@ -240,6 +240,10 @@ Repository: https://github.com/smallprogram/luci-app-ghfu
         width: 100%;
         max-width: 100%;
         max-height: 280px;
+        /* The LuCI theme applies display:flex to generic div children of
+           .cbi-value-field; that turns every asset row into a stretched flex
+           line and scatters the list. Force normal block flow here. */
+        display: block !important;
         overflow: auto;
         border: 1px solid var(--ghfu-border-assets);
         border-radius: 8px;
@@ -282,12 +286,26 @@ Repository: https://github.com/smallprogram/luci-app-ghfu
         pointer-events: none;
     }
 
+    #ghfu_assets .ghfu-asset-body {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
     #ghfu_assets .ghfu-asset-name {
         color: var(--ghfu-text);
-        flex: 1;
         min-width: 0;
+        overflow-wrap: anywhere;
         word-break: break-word;
         line-height: 1.4;
+    }
+
+    #ghfu_assets .ghfu-asset-meta {
+        color: var(--ghfu-text-muted);
+        font-size: 12px;
+        line-height: 1.3;
     }
 
     #ghfu_log {
@@ -1321,9 +1339,20 @@ Repository: https://github.com/smallprogram/luci-app-ghfu
                 input.checked = true;
             }
 
+            var body = document.createElement('div');
+            body.className = 'ghfu-asset-body';
+
             var nameSpan = document.createElement('span');
             nameSpan.className = 'ghfu-asset-name';
-            nameSpan.textContent = (a.name || '') + ' (' + humanSize(a.size || 0) + ')';
+            nameSpan.textContent = a.name || '';
+            nameSpan.title = a.name || '';
+
+            var metaSpan = document.createElement('span');
+            metaSpan.className = 'ghfu-asset-meta';
+            metaSpan.textContent = humanSize(a.size || 0);
+
+            body.appendChild(nameSpan);
+            body.appendChild(metaSpan);
 
             row.addEventListener('click', function() {
                 if (upgradeWorkflowBusy) {
@@ -1336,7 +1365,7 @@ Repository: https://github.com/smallprogram/luci-app-ghfu
             });
 
             row.appendChild(input);
-            row.appendChild(nameSpan);
+            row.appendChild(body);
             box.appendChild(row);
         });
 
